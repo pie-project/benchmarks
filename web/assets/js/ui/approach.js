@@ -128,10 +128,10 @@ window.Pie = window.Pie || {};
 
   const speculation = () => `
       ${lead("Speculation is on by default wherever it can run: every engine that can draft for a model does, at its fastest setting.")}
-      ${facts([["#5856D6", "On by default", "Speculative Decode rows draft with the model's own drafter: DFlash in Pie and Splash, MTP in vLLM"],
+      ${facts([["#5856D6", "On by default", "The model's own drafter: DFlash in Pie and Splash, MTP in vLLM"],
         ["#34C759", "Lossless", "Greedy verify, so the text matches the plain run token for token"],
         ["#007AFF", "One request at a time", "Batched rows decode plain, since drafting costs throughput under load"],
-        ["#FF9500", "Off where it slows down", "llama.cpp and mlx-lm draft with a separate small model, which made them slower, so they run plain"],
+        ["#FF9500", "Off where it slows down", "llama.cpp and mlx-lm run plain: a small draft model made them slower"],
         ["#FF3B30", "Always on in Splash", "Splash has no switch to turn it off, so it has no plain rows"],
         ["#8E8E93", "Not wired yet", "TensorRT-LLM rows decode plain"]])}
       <p>Single Decode always runs with speculation off, so every engine also has a plain number to compare.</p>`;
