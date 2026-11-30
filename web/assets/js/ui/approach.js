@@ -133,8 +133,7 @@ window.Pie = window.Pie || {};
         ["#007AFF", "One request at a time", "Batched rows decode plain, since drafting costs throughput under load"],
         ["#FF9500", "Off where it slows down", "llama.cpp and mlx-lm run plain: a small draft model made them slower"],
         ["#FF3B30", "Always on in Splash", "Splash has no switch to turn it off, so it has no plain rows"],
-        ["#8E8E93", "Not wired yet", "TensorRT-LLM rows decode plain"]])}
-      <p>Single Decode always runs with speculation off, so every engine also has a plain number to compare.</p>`;
+        ["#8E8E93", "Not wired yet", "TensorRT-LLM rows decode plain"]])}`;
 
   const measurement = () => `
       ${lead("A cell's number is the median of repeated rounds, taken after warmup.")}
