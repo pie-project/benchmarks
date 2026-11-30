@@ -19,6 +19,7 @@ window.Pie = window.Pie || {};
       ["setup", "CI Setup", "#8E8E93", "The CI setup behind every run.", () => setup()],
       ["workloads", "Workloads", "#30B0C7", "What each setup measures.", () => workloadsPage()],
       ["fairness", "Engine Settings", "#34C759", "What every engine shares, and what each tunes.", () => fairness()],
+      ["speculation", "Speculation", "#5856D6", "When an engine drafts ahead, and when it does not.", () => speculation()],
       ["measurement", "Measurement", "#FF9500", "Rounds, warmup, noise and how a cell's number is chosen.", () => measurement()],
       ["install", "Install Size", "#30B0C7", "What an engine's install size counts.", () => installPage()],
     ]],
@@ -81,13 +82,18 @@ window.Pie = window.Pie || {};
   const forks = (rows) => `<ul class="welcome-list is-trust is-flows">${rows.map(([colour, t, repo, branch, d]) =>
     `<li><a href="https://github.com/${repo}/tree/${branch}" target="_blank" rel="noopener"><span class="trust-tile" style="--tile: ${colour}" aria-hidden="true"></span><b>${t}</b><code>${branch}</code><span>${d}</span></a></li>`).join("")}</ul>`;
   const setup = () => `
+      <h3>Where runs happen</h3>
+      <p>Every run is <code>pie-bench run</code> on the machine itself: it plans the cells that fit, installs each engine at its pin, measures, and uploads a signed submission to the results API.</p>
+      ${repoFiles([["#636366", "Apple Silicon", "src/pie_bench/matrix/platforms.yaml", "platforms.yaml", "The resident Macs, one run per Mac"],
+        ["#76b900", "NVIDIA GPU", "docker/benchmark-runpod-cuda.Dockerfile", "runpod-cuda", "RunPod pods from the CUDA image, torn down after"],
+        ["#ED1C24", "AMD GPU", "docker/benchmark-runpod-rocm.Dockerfile", "runpod-rocm", "MI300X pods from the ROCm image, the same flow"],
+        ["#4285F4", "Google TPU", "docker/benchmark-gcloud-tpu.Dockerfile", "gcloud-tpu", "A Cloud TPU VM per run, deleted after"],
+        ["#8E8E93", "Browser", "src/pie_bench/engines/browser/", "engines/browser", "Chrome, driven by the harness"],
+        ["#AF52DE", "Phones", "mobile/", "mobile", "The phone app, imported with <code>pie-bench import-phone</code>"],
+        ["#FFCC00", "Quality", "src/pie_bench/quality/", "quality", "MATH-500 and first-token checks, with <code>pie-bench quality</code>"]])}
       <h3>Workflows</h3>
-      ${flows([["#636366", "Apple Silicon", "pie-eval.yml", "The resident Macs, one job per Mac"],
-        ["#76b900", "NVIDIA GPU", "tier.yml", "RunPod pods launched as CI runners, torn down after"],
-        ["#ED1C24", "AMD GPU", "tier.yml", "MI300X pods, the same flow"],
-        ["#4285F4", "Google TPU", "tpu.yml", "A Cloud TPU VM per run, deleted after"],
-        ["#8E8E93", "Browser", "pod-import.yml", "Chrome on rented pods, its results imported"],
-        ["#FFCC00", "Quality", "quality.yml", "MATH-500 and first-token checks"]])}
+      ${flows([["#007AFF", "Pull request", "ci.yml", "Lint, then a fresh wheel install that lists the machines"],
+        ["#34C759", "Release", "release.yml", "A version tag: the wheel and sdist on PyPI, and a GitHub release"]])}
       <h3>Engine forks</h3>
       <p>Each run uses the latest release. A fix we need lives in a public fork.</p>
       ${forks([["#E5484D", "vLLM", "pie-project/vllm", "pie-evals/v0.32.0", "Fork of vLLM 0.32.0"],
@@ -119,6 +125,16 @@ window.Pie = window.Pie || {};
         ["#FF9500", "Own best settings", "Each engine tuned for its highest throughput, the recipe public"],
         ["#FF3B30", "Compiled at load", "Pie on TPU compiles its batch shapes at load, as vLLM-TPU and SGLang-JAX do"],
         ["#AF52DE", "Latest releases", "The newest release of each engine at run time, every run dated and tagged"]])}`;
+
+  const speculation = () => `
+      ${lead("Speculation is on by default wherever it can run: every engine that can draft for a model does, at its fastest setting.")}
+      ${facts([["#5856D6", "On by default", "Speculative Decode rows draft with the model's own drafter: DFlash in Pie and Splash, MTP in vLLM"],
+        ["#34C759", "Lossless", "Greedy verify, so the text matches the plain run token for token"],
+        ["#007AFF", "One request at a time", "Batched rows decode plain, since drafting costs throughput under load"],
+        ["#FF9500", "Off where it slows down", "llama.cpp and mlx-lm draft with a separate small model, which made them slower, so they run plain"],
+        ["#FF3B30", "Always on in Splash", "Splash has no switch to turn it off, so it has no plain rows"],
+        ["#8E8E93", "Not wired yet", "TensorRT-LLM rows decode plain"]])}
+      <p>Single Decode always runs with speculation off, so every engine also has a plain number to compare.</p>`;
 
   const measurement = () => `
       ${lead("A cell's number is the median of repeated rounds, taken after warmup.")}
@@ -237,43 +253,38 @@ window.Pie = window.Pie || {};
         ["#8E8E93", "Absolute speed", "Hidden: raw tok/s, Best TPS and Efficiency describe the full model"],
         ["#8E8E93", "Accuracy and drafts", "Not run: both need the model's real answers"]])}
       <h3>Real cuts</h3>
-      ${repoFiles([["#5E5CE6", "GLM-5.3", "matrix/models.yaml", "78 of 78 layers", "12 of 256 experts, for 80 GB cards"],
-        ["#FF9500", "MiMo-V2.6-Flash", "matrix/models.yaml", "48 of 48 layers", "128 of 256 experts, for 141 GB cards"],
-        ["#007AFF", "DeepSeek-V4-Flash", "matrix/models.yaml", "43 of 43 layers", "16 of 256 experts"],
-        ["#FF2D55", "Kimi-K3", "matrix/models.yaml", "8 of 93 layers", "Two KDA/MLA blocks, 32 of 896 experts"],
-        ["#30B0C7", "Qwen3.8-Flash-Next", "matrix/models.yaml", "4 layers", "One linear, linear, linear, full block; 16 of 512 experts"],
-        ["#34C759", "Gemma-4-31B", "matrix/models.yaml", "12 of 60 layers", "Two sliding/global blocks, for 24 GB cards"]])}`;
+      ${repoFiles([["#5E5CE6", "GLM-5.3", "src/pie_bench/matrix/models.yaml", "78 of 78 layers", "12 of 256 experts, for 80 GB cards"],
+        ["#FF9500", "MiMo-V2.6-Flash", "src/pie_bench/matrix/models.yaml", "48 of 48 layers", "128 of 256 experts, for 141 GB cards"],
+        ["#007AFF", "DeepSeek-V4-Flash", "src/pie_bench/matrix/models.yaml", "43 of 43 layers", "16 of 256 experts"],
+        ["#FF2D55", "Kimi-K3", "src/pie_bench/matrix/models.yaml", "8 of 93 layers", "Two KDA/MLA blocks, 32 of 896 experts"],
+        ["#30B0C7", "Qwen3.8-Flash-Next", "src/pie_bench/matrix/models.yaml", "4 layers", "One linear, linear, linear, full block; 16 of 512 experts"],
+        ["#34C759", "Gemma-4-31B", "src/pie_bench/matrix/models.yaml", "12 of 60 layers", "Two sliding/global blocks, for 24 GB cards"]])}`;
 
   const addEngine = () => `
       ${lead("An engine joins through a pull request: a few files declare it, and the harness runs it with the same prompts and rules as every other engine.")}
       <h3>What to add</h3>
-      ${repoFiles([["#FF2D55", "Declaration", "matrix/engines.yaml", "engines.yaml", "id, os, backends, formats, tiers, recipe, pin, release_source"],
-        ["#FF9500", "Name", "src/pie_evals/schema/cell.py", "cell.py", "The engine's id in EngineName"],
-        ["#007AFF", "Adapter", "src/pie_evals/node/engines/", "engines/&lt;id&gt;.py", "An Engine subclass with @register, imported in get_engine"],
-        ["#5E5CE6", "Recipe", "src/pie_evals/node/engines/recipes/", "recipes/&lt;id&gt;.yaml", "Its default and competitive settings, each with its reason"],
-        ["#30B0C7", "Install", "src/pie_evals/node/baselines.py", "baselines.py", "A Python engine's pip spec, installed at its pin"],
-        ["#8E8E93", "Known gaps", "matrix/support.yaml", "support.yaml", "What it cannot run, with the error that shows it"],
-        ["#FFCC00", "Quality", "src/pie_evals/quality/engines.py", "quality/engines.py", "How it answers the question sets, if it is scored"],
-        ["#34C759", "Tests", "tests/test_engines.py", "test_engines.py", "Its command line and how its output is read"],
-        ["#AF52DE", "Site", "https://github.com/pie-project/benchmarks/tree/main/web/", "website", "The page, in pie-project/benchmarks/web; webdb.py names the engine, its license, repository and colour"]])}
+      ${repoFiles([["#FF2D55", "Declaration", "src/pie_bench/matrix/engines.yaml", "engines.yaml", "id, os, backends, formats, tiers, recipe, pin, release_source"],
+        ["#FF9500", "Name", "src/pie_bench/schema/cell.py", "cell.py", "The engine's id in EngineName"],
+        ["#007AFF", "Driver", "src/pie_bench/engines/", "engines/&lt;id&gt;.py", "An Engine subclass with @register, imported in get_engine"],
+        ["#34C759", "Client", "src/pie_bench/clients/", "clients/", "The bench script, run in the engine's own interpreter"],
+        ["#5E5CE6", "Recipe", "src/pie_bench/engines/recipes/", "recipes/&lt;id&gt;.yaml", "Its default and competitive settings, each with its reason"],
+        ["#30B0C7", "Install", "src/pie_bench/installers/baselines.py", "baselines.py", "A Python engine's pip spec, installed at its pin"],
+        ["#8E8E93", "Known gaps", "src/pie_bench/matrix/support.yaml", "support.yaml", "What it cannot run, with the error that shows it"],
+        ["#FFCC00", "Quality", "src/pie_bench/quality/engines.py", "quality/engines.py", "How it answers the question sets, if it is scored"],
+        ["#AF52DE", "Site", "server/views/engines.py", "views/engines.py", "Its name, license, repository and colour on this site"]])}
       <p>A server that speaks OpenAI's <code>/v1/completions</code> can subclass <code>ServedEngine</code> and say only how to start it, as llama.cpp, mlx-lm, Splash and TensorRT-LLM do.</p>
       <h3>Test it locally</h3>
-      ${commands([["#30B0C7", "Install", '<code>uv venv &amp;&amp; uv pip install -e ".[dev,orchestrate]"</code>'],
-        ["#5E5CE6", "Matrix", "<code>pie-evals check</code>"],
-        ["#007AFF", "Tests", '<code>pytest -q -m "not slow"</code>'],
-        ["#FF9500", "Plan", "<code>pie-evals jobs --tier nightly --engine &lt;id&gt; --platform &lt;id&gt; --out jobs</code>"],
-        ["#34C759", "Measure", "On a GPU, as the next chapter shows"]])}
-      ${steps([["#FF2D55", "Pull request", "From your fork, with the files above"], ["#007AFF", "CI", "Lint, unit tests and the matrix check"],
-        ["#5E5CE6", "Review", "A maintainer reviews and merges"], ["#FF9500", "Run", "A maintainer starts a tagged run"],
-        ["#34C759", "Site", "The tag's rows, on the next rebuild"]], "<h3>From pull request to the site</h3>")}
+      ${commands([["#30B0C7", "Install", '<code>uv venv &amp;&amp; uv pip install -e ".[dev,server]"</code>'],
+        ["#5E5CE6", "Lint", "<code>ruff check src server</code>"],
+        ["#007AFF", "Plan", "<code>pie-bench plan --engines pie,&lt;id&gt;</code>"],
+        ["#FF9500", "Measure", "<code>pie-bench run --engines pie,&lt;id&gt; --no-upload</code>, on a machine that has the hardware"]])}
+      ${steps([["#FF2D55", "Pull request", "From your fork, with the files above"], ["#007AFF", "CI", "Lint and a fresh wheel install"],
+        ["#5E5CE6", "Review", "A maintainer reviews and merges"], ["#FF9500", "Run", "A maintainer runs pie-bench on the project's machines"],
+        ["#34C759", "Site", "Its upload, on the next rebuild"]], "<h3>From pull request to the site</h3>")}
       <h3>Workflows</h3>
-      ${flows([["#007AFF", "Pull request", "ci.yml", "Every pull request that changes code or the matrix"],
-        ["#636366", "Pie release", "pie-eval.yml", "The Macs, under the release's tag"],
-        ["#FF9500", "Nightly", "nightly.yml", "Daily at 09:00 UTC, capped; untagged, so off the site"],
-        ["#5E5CE6", "Weekly", "weekly.yml", "By hand; with a tag, its rows join that release"],
-        ["#30B0C7", "Pod import", "pod-import.yml", "Every 10 minutes, from the project's pods, under their tag"],
-        ["#34C759", "Site", "pages.yml", "Rebuilt every 5 minutes; the newest run wins a cell"]])}
-      <p>Benchmark runs use the repo's secrets and its own machines. GitHub gives a fork's pull request no secrets and lets only people with write access start a workflow, so contributors open a pull request and maintainers schedule the run. A maintainer can try a branch first with <code>gh workflow run pie-eval.yml --ref &lt;branch&gt;</code>, which saves nothing to the database.</p>`;
+      ${flows([["#007AFF", "Pull request", "ci.yml", "Lint, then a fresh wheel install that lists the machines"],
+        ["#34C759", "Release", "release.yml", "A version tag: the wheel and sdist on PyPI, and a GitHub release"]])}
+      <p>Benchmarks do not run in GitHub Actions: <code>pie-bench run</code> measures on the machine itself and uploads with a token that has a quota. Contributors open a pull request and maintainers run it on the project's machines. Anyone can try a branch first with <code>--no-upload</code>, which sends nothing.</p>`;
 
   const runYourself = () => `
       ${lead("Measure on a machine you rent, with the same harness and the same rules. You pay the provider for what you rent.")}
@@ -290,12 +301,11 @@ window.Pie = window.Pie || {};
         ["#636366", "Scaleway", "https://www.scaleway.com/en/hello-m1/", "Apple Silicon Macs in the cloud"],
         ["#636366", "MacStadium", "https://www.macstadium.com", "Dedicated Apple Silicon Macs"]])}
       <h3>Run the harness</h3>
-      ${commands([["#30B0C7", "Install", 'Rust and uv, then in the repo <code>uv venv &amp;&amp; uv pip install -e ".[dev,orchestrate]"</code>'],
-        ["#5E5CE6", "Build", "<code>pie-evals-node build --pie-commit &lt;sha&gt; --features cuda</code>, or <code>rocm</code>"],
-        ["#007AFF", "Plan", "<code>pie-evals jobs --tier nightly --pie-commit &lt;sha&gt; --platform &lt;id&gt; --engine pie --engine &lt;id&gt; --out jobs</code>"],
-        ["#FF9500", "Run", "<code>pie-evals-node run --job jobs/&lt;job&gt;.json --out out/&lt;job&gt; --download</code>"],
-        ["#34C759", "Read", "<code>pie-evals collect --tier nightly out/&lt;job&gt;</code>, then <code>pie-evals report --tier nightly</code>"]])}
-      <p><code>--platform</code> names your machine in <code>matrix/platforms.yaml</code>; add it there if it is new.</p>
+      ${commands([["#30B0C7", "Install", "Rust and uv, then <code>pip install pie-bench</code> and <code>pie-bench doctor</code>"],
+        ["#007AFF", "Plan", "<code>pie-bench plan</code>: the models that fit this machine, and every engine it can run"],
+        ["#FF9500", "Run", "<code>pie-bench run --engines pie,&lt;id&gt; --no-upload</code>; <code>--pie</code> picks a release, branch or commit"],
+        ["#34C759", "Upload", "<code>pie-bench login</code> once, then <code>pie-bench upload ~/.pie-bench/runs/&lt;time&gt;</code>"]])}
+      <p><code>--machine</code> names your machine in <code>src/pie_bench/matrix/platforms.yaml</code> when it is not detected; add it there if it is new.</p>
       <h3>Keep it fair</h3>
       ${facts([["#34C759", "Same checkpoint", "Every engine on the same weights, and on the same cut of a slice"],
         ["#FFCC00", "Same precision", "Weights, activations and KV cache as the release declares"],
@@ -304,7 +314,7 @@ window.Pie = window.Pie || {};
         ["#8E8E93", "One engine per GPU", "Nothing else on the device, the same memory share"],
         ["#5E5CE6", "Slices as ratios", "A slice's tok/s compared between engines, never quoted alone"]])}
       <h3>Share your results</h3>
-      <p>The numbers are in <code>out/&lt;job&gt;/records.jsonl</code>, the logs beside them. No workflow imports records from outside: <code>pod-import.yml</code> reads only the project's own pods, and <code>collect.yml</code> only this repo's runs. Zip the folder and attach it to an issue or your pull request, with the machine and the commands you ran. A maintainer reviews it and can measure the cells again on the project's machines to publish them.</p>
+      <p>Each run writes <code>~/.pie-bench/runs/&lt;time&gt;/</code>: <code>records.jsonl</code> with one line per cell, <code>run.log</code>, and <code>submission.json.gz</code>, the file an upload sends. Upload it with your token, or zip the folder and attach it to an issue or your pull request, with the machine and the commands you ran. A maintainer reviews it and can measure the cells again on the project's machines.</p>
       ${links([["#FF2D55", "Open an issue", `${REPO}/issues/new`, "Results, a question or a gap you found"],
         ["#007AFF", "Open a pull request", `${REPO}/pulls`, "An engine, a recipe or a fix"]])}`;
 
