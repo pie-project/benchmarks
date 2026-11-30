@@ -1,0 +1,73 @@
+{
+  "suites": {
+    "targeted": [
+      "qwen3.8-27b-splash",
+      "qwen3.6-35b-a3b-splash",
+      "qwen3.8-flash-next-llamacpp",
+      "qwen3.8-27b-mlxlm",
+      "qwen3.8-27b-llamacpp",
+      "qwen3.6-35b-a3b-mlxlm",
+      "qwen3.6-35b-a3b-llamacpp",
+      "qwen3.5-4b-mlxlm",
+      "qwen3.5-4b-llamacpp",
+      "gemma-4-26b-a4b-mlxlm",
+      "gemma-4-26b-a4b-llamacpp",
+      "gemma-4-31b-mlxlm",
+      "gemma-4-31b-llamacpp",
+      "muse-glimmer-30b-llamacpp",
+      "qwen3.6-27b-splash",
+      "qwen3.6-27b-mlxlm",
+      "qwen3.6-27b-llamacpp"
+    ],
+    "full": [
+      "qwen3.8-27b-splash",
+      "qwen3.6-35b-a3b-splash",
+      "qwen3.8-flash-next-llamacpp",
+      "qwen3.8-27b-mlxlm",
+      "qwen3.8-27b-llamacpp",
+      "qwen3.6-35b-a3b-mlxlm",
+      "qwen3.6-35b-a3b-llamacpp",
+      "qwen3.5-4b-mlxlm",
+      "qwen3.5-4b-llamacpp",
+      "gemma-4-26b-a4b-mlxlm",
+      "gemma-4-26b-a4b-llamacpp",
+      "gemma-4-31b-mlxlm",
+      "gemma-4-31b-llamacpp",
+      "muse-glimmer-30b-llamacpp",
+      "gemma-4-12b-mlxlm",
+      "gemma-4-12b-llamacpp",
+      "gemma-4-e2b-mlxlm",
+      "gemma-4-e2b-llamacpp",
+      "gemma-4-e4b-mlxlm",
+      "gemma-4-e4b-llamacpp",
+      "gpt-oss-20b-mlxlm",
+      "gpt-oss-20b-llamacpp",
+      "qwen3.5-9b-mlxlm",
+      "qwen3.5-9b-llamacpp",
+      "qwen3.6-27b-splash",
+      "qwen3.6-27b-mlxlm",
+      "qwen3.6-27b-llamacpp",
+      "nemotron-3-ultra-mlxlm-slice-e16",
+      "muse-spark-mlxlm-slice-l2-e8"
+    ]
+  },
+  "machines": [
+    "m2-16g",
+    "m3-16g",
+    "m4-pro-48g",
+    "m5-16g",
+    "m5-max-64g",
+    "m5-max-128g"
+  ],
+  "benchmarks": [
+    "raw-512-256",
+    "spec-512-256",
+    "pf256-512"
+  ],
+  "prefill_only": {
+    "0.5.3-b2": {
+      "engine": "pie",
+      "since": "2026-10-15T17:30:00+00:00"
+    }
+  }
+}

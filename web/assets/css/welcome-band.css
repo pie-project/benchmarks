@@ -1,0 +1,20 @@
+.welcome-table { width: 100%; font-size: 13px; }
+.welcome-table .welcome-cell, .data-table .welcome-cell { display: inline-flex; align-items: center; gap: 8px; }
+.welcome-table .sidebar-glyph[style] { width: 20px; height: 20px; border-radius: 5px; }
+.welcome-table .sidebar-glyph[style] svg, .data-table .welcome-cell .sidebar-glyph[style] svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.welcome-table .sidebar-glyph svg .is-filled, .data-table .welcome-cell .sidebar-glyph svg .is-filled { fill: #fff; stroke: none; }
+.welcome-table th.is-numeric, .welcome-table td.is-numeric { width: 1%; }
+.welcome-table tr.is-link { cursor: pointer; }
+
+.welcome-table .welcome-stack { color: var(--color-label-secondary); }
+#welcome.method { scrollbar-gutter: auto; }
+.welcome-table thead th[data-sort] { cursor: pointer; }
+.welcome-table tbody td { height: var(--row-height); }
+@media (max-width: 899px) {
+  .welcome-table tbody td { height: var(--row-height); }
+}
+.welcome-table .welcome-fill { width: 100%; padding: 0; }
+.welcome-table .welcome-count { text-align: right; white-space: nowrap; }
+.welcome-table thead th.is-numeric { text-align: right; }
+.welcome-table .sidebar-glyph[style], .data-table .welcome-cell .sidebar-glyph[style] { width: 16px; height: 16px; border-radius: 4px; }
+.welcome-table .sidebar-glyph[style] svg, .data-table .welcome-cell .sidebar-glyph[style] svg { width: 11px; height: 11px; }

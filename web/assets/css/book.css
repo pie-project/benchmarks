@@ -1,0 +1,36 @@
+#methods[hidden] { display: none; }
+
+.cite { display: inline; margin: 0 0 0 3px; padding: 0; border: 0; background: none; color: var(--color-accent); font: inherit; font-size: .82em; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cite:hover { text-decoration: underline; }
+
+.inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 16px; }
+.input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 9px 0; border-bottom: .5px solid var(--color-separator); }
+
+.assumptions { margin: 14px 0 0; padding: 0; list-style: none; }
+.assumptions li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 20px; padding: 12px 0; border-bottom: .5px solid var(--color-separator); font-size: 15px; line-height: 1.5; }
+.assumptions li:last-child { border-bottom: 0; }
+
+.roofline { margin: 28px 0 0; }
+.roofline svg { display: block; width: 100%; height: auto; overflow: visible; }
+.roof-grid { stroke: var(--color-separator-light); stroke-width: 1; }
+.roof-tick { fill: var(--color-label-tertiary); font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.roof-other { fill: none; stroke: var(--color-label-quaternary); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.roof-limit { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.roof-dot { fill: var(--color-accent); stroke: var(--color-background); stroke-width: 2; }
+.roof-label { fill: var(--color-label-secondary); font-size: 12px; }
+.roof-label.is-dot { fill: var(--color-accent); font-weight: 600; }
+.roofline figcaption { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--color-label-secondary); }
+
+@media (max-width: 899px) {
+  .inputs { grid-template-columns: minmax(0, 1fr); }
+  .assumptions li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+.lim-formula { font-size: 13px; line-height: 1.4; color: var(--color-label); white-space: nowrap; }
+
+@media (max-width: 899px) {
+  .lim-formula { grid-column: 1; white-space: normal; }
+}
+.cite:focus { outline: none; }
+.cite:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+#methods.method { scrollbar-gutter: auto; }
+#approach.method { scrollbar-gutter: stable; }

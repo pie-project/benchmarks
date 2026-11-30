@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!PYPI.md
+!src
+!docker
+**/__pycache__
+**/node_modules
